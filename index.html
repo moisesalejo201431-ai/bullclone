@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>THEMOY BULK CLONE</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #131822;
+      --border: #232c3d;
+      --primary: #00e5ff;
+      --primary-dark: #00b8d4;
+      --success: #00e676;
+      --danger: #ff5252;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #151e30 0%, var(--bg) 70%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .container {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .brand {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: 2px;
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+    .brand p {
+      margin: 6px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .step { display: none; animation: fadeIn 0.25s ease; }
+    .step.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      margin-top: 14px;
+    }
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0d1119;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus { border-color: var(--primary); }
+    button {
+      width: 100%;
+      margin-top: 18px;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #061018;
+      font-weight: 700;
+      font-size: 0.96rem;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.2s;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.download-btn {
+      background: linear-gradient(135deg, var(--success), #00c853);
+      color: #03140a;
+    }
+    button.secondary-btn {
+      background: #1e2636;
+      color: var(--text);
+      margin-top: 10px;
+    }
+    .alert {
+      margin-top: 14px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      display: none;
+    }
+    .alert.error {
+      display: block;
+      background: rgba(255, 82, 82, 0.14);
+      border: 1px solid rgba(255, 82, 82, 0.4);
+      color: #ff8a80;
+    }
+    .phase-box {
+      background: #0d1119;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+    .phase-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      padding: 8px 0;
+      color: var(--muted);
+    }
+    .phase-item.active { color: var(--primary); font-weight: 600; }
+    .phase-item.done { color: var(--success); }
+    .bar-wrap {
+      width: 100%;
+      height: 12px;
+      background: #0a0d14;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 16px;
+      border: 1px solid var(--border);
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      transition: width 0.25s ease;
+    }
+    .progress-label {
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="brand">
+      <h1>THEMOY BULK CLONE</h1>
+      <p>Sistema de duplicación y verificación CPM1</p>
+    </div>
+
+    <!-- PASO 1: CONTRASEÑA DE ACCESO -->
+    <div id="step-lock" class="step active">
+      <label for="access-pass">Contraseña de acceso</label>
+      <input type="password" id="access-pass" placeholder="Ingresa la clave de acceso" autocomplete="off" />
+      <button id="btn-unlock">Entrar</button>
+      <div id="err-lock" class="alert"></div>
+    </div>
+
+    <!-- PASO 2: CUENTA ORIGEN -->
+    <div id="step-source" class="step">
+      <label for="src-email">Correo de la cuenta origen</label>
+      <input type="email" id="src-email" placeholder="ejemplo@gmail.com" />
+      <label for="src-pass">Contraseña de la cuenta origen</label>
+      <input type="password" id="src-pass" placeholder="Contraseña de la cuenta" />
+      <button id="btn-verify-src">Verificar cuenta</button>
+      <div id="err-source" class="alert"></div>
+    </div>
+
+    <!-- PASO 3: CONFIGURACIÓN DE DUPLICACIONES -->
+    <div id="step-config" class="step">
+      <label for="clone-count">Número de duplicaciones (1 a 10,000)</label>
+      <input type="number" id="clone-count" min="1" max="10000" placeholder="Ej: 50" />
+      <label for="fixed-pass">Contraseña fija para las cuentas (mínimo 6 caracteres)</label>
+      <input type="text" id="fixed-pass" placeholder="Ej: themoy2026" />
+      <button id="btn-start-clone">Iniciar duplicación</button>
+      <div id="err-config" class="alert"></div>
+    </div>
+
+    <!-- PASO 4: PROCESO PROGRESIVO -->
+    <div id="step-progress" class="step">
+      <div class="phase-box">
+        <div id="ph-1" class="phase-item">1. Analizando cuenta origen...</div>
+        <div id="ph-2" class="phase-item">2. Preparando correos y registros...</div>
+        <div id="ph-3" class="phase-item">3. Duplicando y verificando funcionamiento...</div>
+      </div>
+      <div class="bar-wrap"><div id="bar-fill" class="bar-fill"></div></div>
+      <div id="progress-label" class="progress-label">0%</div>
+      <button id="btn-stop" class="secondary-btn">Detener y preparar archivo actual</button>
+    </div>
+
+    <!-- PASO 5: DESCARGA LIMPIA -->
+    <div id="step-done" class="step">
+      <button id="btn-download" class="download-btn">Descargar archivo (.txt)</button>
+      <button id="btn-restart" class="secondary-btn">Nueva duplicación</button>
+    </div>
+  </div>
+
+  <script>
+    const ACCESS_KEY = "themoy2014";
+    let sessionAccess = "";
+    let sourcePayload = null;
+    let verifiedAccounts = [];
+    let stopRequested = false;
+
+    function showStep(id) {
+      document.querySelectorAll(".step").forEach(el => el.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function showError(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.className = "alert error";
+    }
+
+    function clearError(id) {
+      const el = document.getElementById(id);
+      el.textContent = "";
+      el.className = "alert";
+    }
+
+    document.getElementById("btn-unlock").addEventListener("click", () => {
+      clearError("err-lock");
+      const val = document.getElementById("access-pass").value.trim();
+      if (val !== ACCESS_KEY) {
+        showError("err-lock", "Contraseña incorrecta.");
+        return;
+      }
+      sessionAccess = val;
+      showStep("step-source");
+    });
+
+    document.getElementById("btn-verify-src").addEventListener("click", async () => {
+      clearError("err-source");
+      const email = document.getElementById("src-email").value.trim();
+      const password = document.getElementById("src-pass").value;
+      if (!email || !password) {
+        showError("err-source", "Completa correo y contraseña.");
+        return;
+      }
+      const btn = document.getElementById("btn-verify-src");
+      btn.disabled = true;
+      btn.textContent = "Verificando cuenta...";
+
+      try {
+        const res = await fetch("/api/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ access_password: sessionAccess, email, password })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          showError("err-source", data.message || "La cuenta no funciona.");
+        } else {
+          sourcePayload = data;
+          showStep("step-config");
+        }
+      } catch (e) {
+        showError("err-source", "Error de conexión con el servidor.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Verificar cuenta";
+      }
+    });
+
+    document.getElementById("btn-start-clone").addEventListener("click", async () => {
+      clearError("err-config");
+      const count = parseInt(document.getElementById("clone-count").value, 10);
+      const fixedPass = document.getElementById("fixed-pass").value.trim();
+
+      if (isNaN(count) || count < 1 || count > 10000) {
+        showError("err-config", "El número de duplicaciones debe ser entre 1 y 10,000.");
+        return;
+      }
+      if (fixedPass.length < 6) {
+        showError("err-config", "La contraseña fija debe tener al menos 6 caracteres.");
+        return;
+      }
+
+      verifiedAccounts = [];
+      stopRequested = false;
+      showStep("step-progress");
+
+      const ph1 = document.getElementById("ph-1");
+      const ph2 = document.getElementById("ph-2");
+      const ph3 = document.getElementById("ph-3");
+      const bar = document.getElementById("bar-fill");
+      const lbl = document.getElementById("progress-label");
+
+      ph1.className = "phase-item active";
+      ph2.className = "phase-item";
+      ph3.className = "phase-item";
+      bar.style.width = "5%";
+      lbl.textContent = "Analizando cuenta origen...";
+      await new Promise(r => setTimeout(r, 450));
+
+      ph1.className = "phase-item done";
+      ph2.className = "phase-item active";
+      bar.style.width = "12%";
+      lbl.textContent = "Preparando correos...";
+      await new Promise(r => setTimeout(r, 450));
+
+      ph2.className = "phase-item done";
+      ph3.className = "phase-item active";
+
+      let processed = 0;
+      const concurrency = Math.min(4, count);
+
+      async function worker() {
+        while (!stopRequested) {
+          const currentIdx = processed++;
+          if (currentIdx >= count) break;
+
+          try {
+            const res = await fetch("/api/clone_step", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                access_password: sessionAccess,
+                source_uid: sourcePayload.source_uid,
+                record: sourcePayload.record,
+                cars: sourcePayload.cars,
+                fixed_password: fixedPass
+              })
+            });
+            const data = await res.json();
+            if (data && data.ok && data.account) {
+              verifiedAccounts.push(data.account);
+            }
+          } catch (e) {}
+
+          const doneCount = Math.min(processed, count);
+          const pct = Math.min(100, Math.round(12 + (doneCount / count) * 88));
+          bar.style.width = pct + "%";
+          lbl.textContent = `${doneCount} / ${count}`;
+        }
+      }
+
+      const workers = [];
+      for (let w = 0; w < concurrency; w++) {
+        workers.push(worker());
+      }
+      await Promise.all(workers);
+
+      ph3.className = "phase-item done";
+      bar.style.width = "100%";
+      showStep("step-done");
+    });
+
+    document.getElementById("btn-stop").addEventListener("click", () => {
+      stopRequested = true;
+      document.getElementById("btn-stop").disabled = true;
+      document.getElementById("btn-stop").textContent = "Finalizando lote en curso...";
+    });
+
+    document.getElementById("btn-download").addEventListener("click", () => {
+      const content = verifiedAccounts.join("\n");
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "cuentas_verificadas.txt";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("btn-restart").addEventListener("click", () => {
+      document.getElementById("btn-stop").disabled = false;
+      document.getElementById("btn-stop").textContent = "Detener y preparar archivo actual";
+      showStep("step-source");
+    });
+  </script>
+</body>
+</html>
